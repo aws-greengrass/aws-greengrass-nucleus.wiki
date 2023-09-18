@@ -1,0 +1,10 @@
+# Overview
+MQTT is a critical subsystem for Greengrass. MQTT is how Nucleus communicates with the cloud service and is notified about deployments. MQTT is also used of course by customer components, but that is less critical in terms of reliability than the internal usage.
+
+AWS IoT Core has [various limits](https://docs.aws.amazon.com/general/latest/gr/iot-core.html#limits_iot) which apply to all users of MQTT, including Nucleus. Most notably, IoT Core limits each connection to 50 subscriptions. This adds a good deal of complication to the Nucleus MQTT implementation because we want to handle this limitation invisibly by spawning new MQTT connections as needed, and scaling down when not needed.
+
+All requests to publish MQTT messages go through a [`Spooler`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/mqttclient/spool/Spool.java) which has two backend implementations; either in memory or on disk. The `Spooler` exists to handle network disconnections in order to queue messages while offline and then send them when back online, as well as to retry sending messages on failures.
+
+# [`MQTTClient`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/mqttclient/MqttClient.java)
+
+[`MQTTClient`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/mqttclient/MqttClient.java) is the interface for all MQTT operations in Nucleus; [`publish`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/mqttclient/MqttClient.java#L630), [`subscribe`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/mqttclient/MqttClient.java#L439), and [`unsubscribe`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/mqttclient/MqttClient.java#L536)
