@@ -6,7 +6,7 @@
 
 ## [`Node`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/config/Node.java)
 
-All configuration nodes (either `Topic` or `Topics`) are subclasses of [`Node`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/config/Node.java). Every `Node` has a name, full path to the node as a string, full path to the node as an array of strings, set of "watchers", nullable parent `Topics`, modification timestamp, and a reference to the [`Context`](https://github.com/aws-greengrass/aws-greengrass-nucleus/wiki/Dependency-Injection).
+All configuration nodes (either `Topic` or `Topics`) are subclasses of [`Node`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/config/Node.java). Every `Node` has a name, full path to the node as a string, full path to the node as an array of strings, set of "watchers", nullable parent `Topics`, modification timestamp, and a reference to the [`Context`](https://github.com/aws-greengrass/aws-greengrass-nucleus/wiki/Dependency-Injection-and-Context).
 
 ## [`Topics`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/config/Topics.java)
 
