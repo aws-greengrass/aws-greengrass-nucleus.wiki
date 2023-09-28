@@ -35,6 +35,14 @@ So far, this looks the same as request-response except that we've chosen to use 
 
 In order to unsubscribe, clients must close the stream. Streams are also automatically closed when a client disconnects for any reason. The API handler can implement [`onStreamClosed`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/builtin/services/mqttproxy/MqttProxyIPCAgent.java#L267-L270) to execute logic when the stream closes for any reason. In this example, IPC will unsubscribe from the MQTT topic so that no more messages will be sent.
 
+# [`PubSubIPCEventStreamAgent`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/builtin/services/pubsub/PubSubIPCEventStreamAgent.java)
+
+[`PubSubIPCEventStreamAgent`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/builtin/services/pubsub/PubSubIPCEventStreamAgent.java) provides a local publish and subscribe implementation, similar to MQTT (but it definitely isn't MQTT).
+
+When subscribing to a topic filter (a topic which includes MQTT-style wildcards `#` and `+`), the subscriber will not receive messages published from itself by default. This can be changed when subscribing by using the [`ReceiveMode`](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/builtin/services/pubsub/PubSubIPCEventStreamAgent.java#L314-L320) option in the subscribe request and setting it to `RECEIVE_ALL_MESSAGES`.
+
+Publishing a message to a topic has no delivery guarantee. If there are no subscribers to a topic, then the message is also considered to be successfully published. The publish request is considered finished when the task to send the message to all subscribers is entered successfully [into a threadpool to be executed asynchronously](https://github.com/aws-greengrass/aws-greengrass-nucleus/blob/f1e4e27f88a60233cd8b1cd5a618d3f6d3435897/src/main/java/com/aws/greengrass/builtin/services/pubsub/PubSubIPCEventStreamAgent.java#L184-L191). This behavior should be changed now that IPC handlers can be asynchronous. It should be changed so that the publish response is only sent after sending the message to all consumers. Better yet, the publish response could be extended to include a "delivery receipt" which would list all the components which were sent the message. Note that we only know if we successfully sent the message, we still cannot know that the subscriber didn't die immediately after getting the message.
+
 # Adding a new API
 
 1. Update the Smithy model with the new API
